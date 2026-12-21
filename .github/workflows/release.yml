@@ -68,6 +68,9 @@ jobs:
       - name: Frontend unit tests
         run: pnpm test
 
+      - name: Frontend production build
+        run: pnpm build
+
       - name: Rust formatting check
         run: cargo fmt --all -- --check
 
