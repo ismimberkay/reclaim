@@ -906,6 +906,26 @@ fn canonical_program_data_dir() -> Option<PathBuf> {
     Some(clean_lexical_path(&strip_verbatim_prefix(&canon)))
 }
 
+fn is_under_user_or_temp_dir(canon: &Path) -> bool {
+    let mut roots = vec![std::env::temp_dir()];
+    for var in ["TEMP", "TMP", "USERPROFILE", "PUBLIC"] {
+        if let Some(raw) = std::env::var_os(var) {
+            if !raw.is_empty() {
+                roots.push(PathBuf::from(raw));
+            }
+        }
+    }
+    for root in roots {
+        let resolved = fs::canonicalize(windows_long_path(&root))
+            .map(|p| clean_lexical_path(&strip_verbatim_prefix(&p)))
+            .unwrap_or_else(|_| clean_lexical_path(&root));
+        if is_path_inside_dir(canon, &resolved) {
+            return true;
+        }
+    }
+    false
+}
+
 pub(crate) fn is_directory_in_admin_protected_location(dir: &Path) -> bool {
     let raw = dir.to_string_lossy();
     if raw.trim().is_empty() {
@@ -928,6 +948,9 @@ pub(crate) fn is_directory_in_admin_protected_location(dir: &Path) -> bool {
     let canon = clean_lexical_path(&strip_verbatim_prefix(&canon_raw));
     let canon_str = canon.to_string_lossy();
     if is_unc_or_device_path(&canon_str) || !is_drive_anchored_windows_path(&canon_str) {
+        return false;
+    }
+    if is_under_user_or_temp_dir(&canon) {
         return false;
     }
 
@@ -986,6 +1009,9 @@ pub fn is_binary_in_admin_protected_location(path: &Path) -> bool {
     let canon = clean_lexical_path(&strip_verbatim_prefix(&canon_raw));
     let canon_str = canon.to_string_lossy();
     if is_unc_or_device_path(&canon_str) || !is_drive_anchored_windows_path(&canon_str) {
+        return false;
+    }
+    if is_under_user_or_temp_dir(&canon) {
         return false;
     }
 
