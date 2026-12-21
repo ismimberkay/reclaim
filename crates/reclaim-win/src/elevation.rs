@@ -35,8 +35,9 @@ use windows_sys::Win32::Security::Authorization::{
     ConvertSidToStringSidW, GetSecurityInfo, SE_FILE_OBJECT,
 };
 use windows_sys::Win32::Security::{
-    GetTokenInformation, TokenElevation, TokenUser, OWNER_SECURITY_INFORMATION,
-    SECURITY_ATTRIBUTES, TOKEN_ELEVATION, TOKEN_QUERY, TOKEN_USER,
+    CheckTokenMembership, CreateWellKnownSid, GetTokenInformation, TokenElevation, TokenUser,
+    WinBuiltinAdministratorsSid, OWNER_SECURITY_INFORMATION, SECURITY_ATTRIBUTES,
+    SECURITY_MAX_SID_SIZE, TOKEN_ELEVATION, TOKEN_QUERY, TOKEN_USER,
 };
 use windows_sys::Win32::Storage::FileSystem::{
     CreateDirectoryW, CreateFileW, FileBasicInfo, FileDispositionInfo, FlushFileBuffers,
@@ -324,7 +325,33 @@ pub fn is_elevated() -> bool {
         )
     };
 
-    info_ok != 0 && elevation.TokenIsElevated != 0
+    if info_ok == 0 || elevation.TokenIsElevated == 0 {
+        return false;
+    }
+
+    let mut admin_sid = [0u8; SECURITY_MAX_SID_SIZE as usize];
+    let mut sid_size = admin_sid.len() as u32;
+    let sid_ok = unsafe {
+        CreateWellKnownSid(
+            WinBuiltinAdministratorsSid,
+            std::ptr::null_mut(),
+            admin_sid.as_mut_ptr().cast(),
+            &mut sid_size,
+        )
+    };
+    if sid_ok == 0 {
+        return false;
+    }
+
+    let mut is_member: i32 = 0;
+    let member_ok = unsafe {
+        CheckTokenMembership(
+            std::ptr::null_mut(),
+            admin_sid.as_mut_ptr().cast(),
+            &mut is_member,
+        )
+    };
+    member_ok != 0 && is_member != 0
 }
 
 pub fn current_user_sid() -> Option<String> {

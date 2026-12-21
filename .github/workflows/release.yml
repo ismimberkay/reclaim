@@ -118,7 +118,7 @@ jobs:
             "    `$env:PATH = '$escapedPath'"
             "    `$env:RECLAIM_REQUIRE_UNELEVATED = '1'"
             "    Set-Location -LiteralPath '$escapedWorkDir'"
-            "    & '$escapedTestExe' *>&1 | Out-File -FilePath '$escapedLog' -Encoding utf8"
+            "    & '$escapedTestExe' unelevated_restore_services_fails_fast_with_elevation_required_json pending_apply_enforces_elevation_guard_when_unelevated --exact *>&1 | Out-File -FilePath '$escapedLog' -Encoding utf8"
             "    `$code = if (`$null -ne `$LASTEXITCODE) { `$LASTEXITCODE } else { 1 }"
             "  }"
             "} catch {"
