@@ -1,0 +1,25 @@
+{
+  "id": "rtss",
+  "name": "RivaTuner Statistics Server (RTSS)",
+  "category": "app_settings_mods",
+  "detect_paths": [
+    "{PROGRAMFILES_X86}\\RivaTuner Statistics Server\\Profiles",
+    "{PROGRAMFILES_X86}\\RivaTuner Statistics Server\\ProfileTemplates"
+  ],
+  "include": [
+    "**"
+  ],
+  "exclude": [
+    "Logs/**"
+  ],
+  "registry_keys": [],
+  "os_compat": "common",
+  "process_names": [
+    "RTSS.exe",
+    "RTSSHooksLoader64.exe",
+    "EncoderServer.exe"
+  ],
+  "requires_admin": true,
+  "sensitivity": "normal",
+  "restore_notes": "Requires Administrator rights to restore Profiles into Program Files (x86)."
+}

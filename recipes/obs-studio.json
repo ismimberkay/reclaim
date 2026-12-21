@@ -1,0 +1,29 @@
+{
+  "id": "obs-studio",
+  "name": "OBS Studio",
+  "category": "app_settings_mods",
+  "detect_paths": [
+    "{APPDATA}\\obs-studio"
+  ],
+  "include": [
+    "global.ini",
+    "user.ini",
+    "basic/**",
+    "plugin_config/**"
+  ],
+  "exclude": [
+    "logs/**",
+    "crashes/**",
+    "profiler_data/**",
+    "updates/**"
+  ],
+  "registry_keys": [],
+  "os_compat": "common",
+  "process_names": [
+    "obs64.exe",
+    "obs32.exe"
+  ],
+  "requires_admin": false,
+  "sensitivity": "normal",
+  "restore_notes": "External media and script paths inside scene JSON files are rewritten automatically when drive letters change."
+}

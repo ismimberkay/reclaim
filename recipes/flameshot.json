@@ -1,0 +1,24 @@
+{
+  "id": "flameshot",
+  "name": "Flameshot",
+  "category": "app_settings_mods",
+  "detect_paths": [
+    "{APPDATA}\\flameshot"
+  ],
+  "include": [
+    "flameshot.ini",
+    "*.ini"
+  ],
+  "exclude": [
+    "Logs/**",
+    "Cache/**"
+  ],
+  "registry_keys": [],
+  "os_compat": "common",
+  "process_names": [
+    "flameshot.exe"
+  ],
+  "requires_admin": false,
+  "sensitivity": "normal",
+  "restore_notes": "Close Flameshot from the system tray before restoring flameshot.ini."
+}

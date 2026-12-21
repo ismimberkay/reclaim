@@ -1,0 +1,29 @@
+{
+  "id": "winrar",
+  "name": "WinRAR",
+  "category": "app_settings_mods",
+  "detect_paths": [
+    "{PROGRAMFILES}\\WinRAR",
+    "{APPDATA}\\WinRAR"
+  ],
+  "include": [
+    "rarreg.key",
+    "Themes/**",
+    "WinRAR.ini"
+  ],
+  "exclude": [
+    "*.exe",
+    "*.dll",
+    "*.chm"
+  ],
+  "registry_keys": [
+    "HKCU\\Software\\WinRAR"
+  ],
+  "os_compat": "common",
+  "process_names": [
+    "WinRAR.exe"
+  ],
+  "requires_admin": true,
+  "sensitivity": "sensitive",
+  "restore_notes": "Restoring rarreg.key into Program Files\\WinRAR requires Administrator rights."
+}

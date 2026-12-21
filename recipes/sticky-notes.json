@@ -1,0 +1,27 @@
+{
+  "id": "sticky-notes",
+  "name": "Microsoft Sticky Notes",
+  "category": "app_settings_mods",
+  "detect_paths": [
+    "{LOCALAPPDATA}\\Packages\\Microsoft.MicrosoftStickyNotes_8wekyb3d8bbwe\\LocalState"
+  ],
+  "include": [
+    "plum.sqlite",
+    "plum.sqlite-shm",
+    "plum.sqlite-wal",
+    "media/**"
+  ],
+  "exclude": [
+    "Logs/**",
+    "Cache/**",
+    "Temp/**"
+  ],
+  "registry_keys": [],
+  "os_compat": "common",
+  "process_names": [
+    "Microsoft.Notes.exe"
+  ],
+  "requires_admin": false,
+  "sensitivity": "normal",
+  "restore_notes": "Close Microsoft Sticky Notes completely before restoring plum.sqlite so SQLite WAL files stay consistent."
+}

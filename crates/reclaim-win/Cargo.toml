@@ -1,0 +1,27 @@
+[package]
+name = "reclaim-win"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Windows environment discovery, backup, rollback, and phased restore engine for Reclaim"
+repository.workspace = true
+
+[dependencies]
+chrono.workspace = true
+hex.workspace = true
+rand.workspace = true
+reclaim-core = { path = "../reclaim-core" }
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+subtle.workspace = true
+thiserror.workspace = true
+uuid.workspace = true
+walkdir.workspace = true
+windows-sys = { workspace = true, features = ["Win32_System_SystemInformation"] }
+winreg.workspace = true
+zeroize.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

@@ -1,0 +1,36 @@
+{
+  "id": "vencord",
+  "name": "Vencord / Equicord / Vesktop",
+  "category": "app_settings_mods",
+  "detect_paths": [
+    "{APPDATA}\\Vencord",
+    "{APPDATA}\\Equicord",
+    "{APPDATA}\\vesktop"
+  ],
+  "include": [
+    "settings/**",
+    "themes/**",
+    "quickCss.css",
+    "state.json",
+    "settings.json"
+  ],
+  "exclude": [
+    "Cache",
+    "Code Cache",
+    "GPUCache",
+    "Crashpad",
+    "logs",
+    "Service Worker"
+  ],
+  "registry_keys": [],
+  "os_compat": "common",
+  "process_names": [
+    "Discord.exe",
+    "DiscordPTB.exe",
+    "DiscordCanary.exe",
+    "Vesktop.exe"
+  ],
+  "requires_admin": false,
+  "sensitivity": "normal",
+  "restore_notes": "Reinstall Vencord/Equicord injector after Discord reinstall, then settings and themes apply automatically."
+}

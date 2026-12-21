@@ -1,0 +1,26 @@
+{
+  "id": "equalizer-apo",
+  "name": "Equalizer APO",
+  "category": "app_settings_mods",
+  "detect_paths": [
+    "{PROGRAMFILES}\\EqualizerAPO\\config"
+  ],
+  "include": [
+    "*.txt",
+    "**/*.txt"
+  ],
+  "exclude": [
+    "Logs/**"
+  ],
+  "registry_keys": [
+    "HKLM\\SOFTWARE\\EqualizerAPO"
+  ],
+  "os_compat": "common",
+  "process_names": [
+    "Editor.exe",
+    "Configurator.exe"
+  ],
+  "requires_admin": true,
+  "sensitivity": "normal",
+  "restore_notes": "Requires Administrator rights for Program Files and HKLM\\SOFTWARE\\EqualizerAPO. Run Equalizer APO Configurator after restoring to re-attach APOs to audio devices."
+}

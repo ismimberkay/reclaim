@@ -1,0 +1,26 @@
+{
+  "id": "taskbarx",
+  "name": "TaskbarX",
+  "category": "app_settings_mods",
+  "detect_paths": [
+    "{LOCALAPPDATA}\\TaskbarX",
+    "{APPDATA}\\TaskbarX"
+  ],
+  "include": [
+    "**"
+  ],
+  "exclude": [
+    "logs/**"
+  ],
+  "registry_keys": [
+    "HKCU\\Software\\TaskbarX"
+  ],
+  "os_compat": "win10_only",
+  "process_names": [
+    "TaskbarX.exe",
+    "TaskbarX Configurator.exe"
+  ],
+  "requires_admin": false,
+  "sensitivity": "normal",
+  "restore_notes": "Windows 10 shell only; incompatible with Windows 11 taskbar."
+}

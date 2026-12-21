@@ -1,0 +1,22 @@
+{
+  "id": "msi-afterburner",
+  "name": "MSI Afterburner",
+  "category": "app_settings_mods",
+  "detect_paths": [
+    "{PROGRAMFILES_X86}\\MSI Afterburner\\Profiles"
+  ],
+  "include": [
+    "*.cfg"
+  ],
+  "exclude": [
+    "Logs/**"
+  ],
+  "registry_keys": [],
+  "os_compat": "common",
+  "process_names": [
+    "MSIAfterburner.exe"
+  ],
+  "requires_admin": true,
+  "sensitivity": "normal",
+  "restore_notes": "Requires Administrator rights to restore Profiles into Program Files (x86). Verify GPU hardware matches before applying voltage or clock curves."
+}

@@ -1,0 +1,36 @@
+[package]
+name = "reclaim"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description.workspace = true
+repository.workspace = true
+
+[lib]
+name = "reclaim_gui_lib"
+path = "src/lib.rs"
+
+[[bin]]
+name = "reclaim"
+path = "src/main.rs"
+
+[features]
+default = ["custom-protocol"]
+custom-protocol = ["tauri/custom-protocol"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+chrono = { workspace = true }
+reclaim-core = { path = "../crates/reclaim-core" }
+reclaim-win = { path = "../crates/reclaim-win" }
+serde = { workspace = true }
+serde_json = { workspace = true }
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+zeroize = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }

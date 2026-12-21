@@ -1,0 +1,33 @@
+{
+  "id": "lghub",
+  "name": "Logitech G HUB",
+  "category": "app_settings_mods",
+  "detect_paths": [
+    "{LOCALAPPDATA}\\LGHUB"
+  ],
+  "include": [
+    "settings.db",
+    "settings.db-wal",
+    "settings.db-shm",
+    "settings.json",
+    "scripts/**",
+    "icon_cache/**"
+  ],
+  "exclude": [
+    "depots/**",
+    "crashdumps/**",
+    "logs/**",
+    "Cache/**"
+  ],
+  "registry_keys": [],
+  "os_compat": "common",
+  "process_names": [
+    "lghub.exe",
+    "lghub_agent.exe",
+    "lghub_updater.exe",
+    "lghub_system_tray.exe"
+  ],
+  "requires_admin": false,
+  "sensitivity": "normal",
+  "restore_notes": "Stop all Logitech G HUB processes and services before restoring settings.db."
+}

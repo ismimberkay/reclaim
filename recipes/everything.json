@@ -1,0 +1,30 @@
+{
+  "id": "everything",
+  "name": "voidtools Everything",
+  "category": "app_settings_mods",
+  "detect_paths": [
+    "{APPDATA}\\Everything",
+    "{PROGRAMFILES}\\Everything"
+  ],
+  "include": [
+    "Everything.ini",
+    "Bookmarks.csv",
+    "Filters.csv",
+    "Macros.csv",
+    "Search History.csv",
+    "Run History.csv"
+  ],
+  "exclude": [
+    "Everything.db",
+    "Everything.db.tmp",
+    "Logs/**"
+  ],
+  "registry_keys": [],
+  "os_compat": "common",
+  "process_names": [
+    "Everything.exe"
+  ],
+  "requires_admin": true,
+  "sensitivity": "normal",
+  "restore_notes": "Excludes Everything.db so Everything builds a fresh NTFS index on the new system."
+}

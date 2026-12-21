@@ -1,0 +1,231 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+        with:
+          version: 10
+
+      - name: Setup Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+        with:
+          components: clippy, rustfmt
+
+      - name: Cache Cargo registry and build artifacts
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+
+      - name: Verify release tag matches manifest versions
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        run: |
+          if ($env:GITHUB_REF_NAME -notmatch '^v((?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:-(?:0|[1-9]\d*|\d*[A-Za-z-][0-9A-Za-z-]*)(?:\.(?:0|[1-9]\d*|\d*[A-Za-z-][0-9A-Za-z-]*))*)?)$') {
+            Write-Error "Invalid release tag '$($env:GITHUB_REF_NAME)'; expected single-'v' SemVer tag v<MAJOR>.<MINOR>.<PATCH>[-prerelease]"
+            exit 1
+          }
+          $tagVersion = $Matches[1]
+          $pkgVersion = (Get-Content -Raw "package.json" | ConvertFrom-Json).version
+          $tauriVersion = (Get-Content -Raw "src-tauri/tauri.conf.json" | ConvertFrom-Json).version
+          $cargoContent = Get-Content -Raw "Cargo.toml"
+          if ($cargoContent -notmatch '(?ms)\[workspace\.package\].*?^\s*version\s*=\s*"([^"]+)"') {
+            Write-Error "Failed to parse [workspace.package] version from Cargo.toml"
+            exit 1
+          }
+          $cargoVersion = $Matches[1]
+          if ($pkgVersion -ne $tagVersion -or $tauriVersion -ne $tagVersion -or $cargoVersion -ne $tagVersion) {
+            Write-Error "Version mismatch: tag=$tagVersion package.json=$pkgVersion tauri.conf.json=$tauriVersion Cargo.toml=$cargoVersion"
+            exit 1
+          }
+
+      - name: Install frontend dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Frontend typecheck
+        run: pnpm typecheck
+
+      - name: Frontend unit tests
+        run: pnpm test
+
+      - name: Rust formatting check
+        run: cargo fmt --all -- --check
+
+      - name: Rust clippy
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+
+      - name: Rust workspace tests
+        run: cargo test --workspace --locked
+
+      - name: Rust CLI elevation guard tests (medium integrity)
+        shell: pwsh
+        run: |
+          $workDir = (Get-Location).Path
+          $tempRoot = if ($env:RUNNER_TEMP) { $env:RUNNER_TEMP } else { $env:TEMP }
+          $runId = [guid]::NewGuid().ToString("N")
+          $scriptPath = Join-Path $tempRoot "reclaim-unelevated-$runId.ps1"
+          $logPath = Join-Path $tempRoot "reclaim-unelevated-$runId.log"
+          $exitTmpPath = Join-Path $tempRoot "reclaim-unelevated-$runId.exit.tmp"
+          $exitPath = Join-Path $tempRoot "reclaim-unelevated-$runId.exit"
+
+          $escapedWorkDir = $workDir.Replace("'", "''")
+          $escapedPath = $env:PATH.Replace("'", "''")
+          $escapedCargoHome = if ($env:CARGO_HOME) { $env:CARGO_HOME.Replace("'", "''") } else { "" }
+          $escapedRustupHome = if ($env:RUSTUP_HOME) { $env:RUSTUP_HOME.Replace("'", "''") } else { "" }
+          $escapedTargetDir = if ($env:CARGO_TARGET_DIR) { $env:CARGO_TARGET_DIR.Replace("'", "''") } else { "" }
+          $escapedLog = $logPath.Replace("'", "''")
+          $escapedExitTmp = $exitTmpPath.Replace("'", "''")
+          $escapedExit = $exitPath.Replace("'", "''")
+
+          $childScript = @(
+            "`$code = 1"
+            "try {"
+            "  `$isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)"
+            "  if (`$isAdmin) {"
+            "    'ERROR: medium-integrity child process is still elevated; refusing to mask CLI privilege-guard tests' | Out-File -FilePath '$escapedLog' -Encoding utf8"
+            "    `$code = 1"
+            "  } else {"
+            "    `$env:PATH = '$escapedPath'"
+            "    if ('$escapedCargoHome' -ne '') { `$env:CARGO_HOME = '$escapedCargoHome' }"
+            "    if ('$escapedRustupHome' -ne '') { `$env:RUSTUP_HOME = '$escapedRustupHome' }"
+            "    if ('$escapedTargetDir' -ne '') { `$env:CARGO_TARGET_DIR = '$escapedTargetDir' }"
+            "    `$env:RECLAIM_REQUIRE_UNELEVATED = '1'"
+            "    Set-Location -LiteralPath '$escapedWorkDir'"
+            "    & cargo test --locked -p reclaim-cli --test cli_e2e *>&1 | Out-File -FilePath '$escapedLog' -Encoding utf8"
+            "    `$code = if (`$null -ne `$LASTEXITCODE) { `$LASTEXITCODE } else { 1 }"
+            "  }"
+            "} catch {"
+            "  (`$_ | Out-String) | Out-File -FilePath '$escapedLog' -Append -Encoding utf8"
+            "  `$code = 1"
+            "} finally {"
+            "  [System.IO.File]::WriteAllText('$escapedExitTmp', [string]`$code)"
+            "  Move-Item -Force -LiteralPath '$escapedExitTmp' -Destination '$escapedExit'"
+            "}"
+            "exit `$code"
+          ) -join "`n"
+
+          [System.IO.File]::WriteAllText($scriptPath, $childScript, [System.Text.UTF8Encoding]::new($false))
+          try {
+            runas /trustlevel:0x20000 "powershell.exe -NoProfile -ExecutionPolicy Bypass -File `"$scriptPath`""
+            if ($LASTEXITCODE -ne 0) {
+              Write-Error "runas /trustlevel:0x20000 failed to launch with exit code $LASTEXITCODE"
+              exit $LASTEXITCODE
+            }
+            $deadline = (Get-Date).AddMinutes(5)
+            while (-not (Test-Path -LiteralPath $exitPath)) {
+              if ((Get-Date) -gt $deadline) {
+                if (Test-Path -LiteralPath $logPath) { Get-Content -LiteralPath $logPath }
+                Write-Error "Timed out waiting for medium-integrity CLI tests to finish"
+                exit 1
+              }
+              Start-Sleep -Milliseconds 500
+            }
+            if (Test-Path -LiteralPath $logPath) {
+              Get-Content -LiteralPath $logPath
+            }
+            $exitCode = [int](Get-Content -LiteralPath $exitPath -Raw).Trim()
+            exit $exitCode
+          } finally {
+            Remove-Item -Force -ErrorAction SilentlyContinue $scriptPath, $logPath, $exitTmpPath, $exitPath
+          }
+
+      - name: Build release binaries and NSIS installer
+        run: pnpm build:nsis
+
+      - name: Assemble release assets (NSIS installer and portable ZIP)
+        shell: pwsh
+        run: |
+          $rawTag = if ($env:GITHUB_REF_NAME) { $env:GITHUB_REF_NAME } else { "dev" }
+          $safeTag = ($rawTag -replace '[^0-9A-Za-z._-]', '-')
+          $targetDir = if ($env:CARGO_TARGET_DIR) { $env:CARGO_TARGET_DIR } else { "target" }
+          $stage = Join-Path $PWD.Path "dist-portable"
+          $assetsDir = Join-Path $PWD.Path "release-assets"
+          if (Test-Path $stage) { Remove-Item -Recurse -Force $stage }
+          if (Test-Path $assetsDir) { Remove-Item -Recurse -Force $assetsDir }
+          New-Item -ItemType Directory -Force -Path $stage, $assetsDir | Out-Null
+
+          $nsisDir = Join-Path $targetDir "release/bundle/nsis"
+          $installers = Get-ChildItem -Path $nsisDir -Filter "*.exe" -ErrorAction Stop
+          if (-not $installers) {
+            Write-Error "No NSIS installer found in $nsisDir"
+            exit 1
+          }
+          $installers | Copy-Item -Destination $assetsDir
+
+          Copy-Item (Join-Path $targetDir "release/reclaim.exe"), (Join-Path $targetDir "release/reclaim-cli.exe"), "README.md", "LICENSE" -Destination $stage
+          $portableLines = @(
+            Get-FileHash -Algorithm SHA256 (Join-Path $stage "reclaim.exe"), (Join-Path $stage "reclaim-cli.exe") | ForEach-Object {
+              "{0}  {1}" -f $_.Hash.ToLowerInvariant(), (Split-Path $_.Path -Leaf)
+            }
+          )
+          [System.IO.File]::WriteAllText(
+            (Join-Path $stage "SHA256SUMS.txt"),
+            ($portableLines -join "`n") + "`n",
+            [System.Text.UTF8Encoding]::new($false)
+          )
+          $zipPath = Join-Path $assetsDir "Reclaim-$safeTag-windows-x64-portable.zip"
+          Compress-Archive -Force -Path (Join-Path $stage "*") -DestinationPath $zipPath
+
+      - name: Generate SHA256SUMS.txt
+        shell: pwsh
+        run: |
+          $assetsDir = Join-Path $PWD.Path "release-assets"
+          $sumsPath = Join-Path $assetsDir "SHA256SUMS.txt"
+          $files = Get-ChildItem -Path $assetsDir -File | Where-Object { $_.Name -ne "SHA256SUMS.txt" } | Sort-Object Name
+          $lines = foreach ($f in $files) {
+            $hash = (Get-FileHash -Algorithm SHA256 -Path $f.FullName).Hash.ToLowerInvariant()
+            "$hash  $($f.Name)"
+          }
+          [System.IO.File]::WriteAllText(
+            $sumsPath,
+            ($lines -join "`n") + "`n",
+            [System.Text.UTF8Encoding]::new($false)
+          )
+          Get-Content -LiteralPath $sumsPath
+
+      - name: Upload workflow artifacts
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: reclaim-windows-x64
+          path: release-assets/*
+          if-no-files-found: error
+
+  publish-release:
+    needs: build-windows
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download Windows release artifacts
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: reclaim-windows-x64
+          path: release-assets
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
+        with:
+          files: release-assets/*
+          generate_release_notes: true
+          prerelease: ${{ contains(github.ref_name, '-') }}

@@ -1,0 +1,30 @@
+{
+  "id": "dualsensex",
+  "name": "DualSenseX (DSX)",
+  "category": "app_settings_mods",
+  "detect_paths": [
+    "{LOCALAPPDATA}\\DualSenseX",
+    "{APPDATA}\\DualSenseX",
+    "{DOCUMENTS}\\DualSenseX"
+  ],
+  "include": [
+    "**/*.json",
+    "**/*.xml",
+    "**/*.ini",
+    "Profiles/**"
+  ],
+  "exclude": [
+    "Logs/**",
+    "Cache/**",
+    "Temp/**"
+  ],
+  "registry_keys": [],
+  "os_compat": "common",
+  "process_names": [
+    "DualSenseX.exe",
+    "DSX.exe"
+  ],
+  "requires_admin": false,
+  "sensitivity": "normal",
+  "restore_notes": "Close DualSenseX / DSX before restoring controller profiles and adaptive trigger settings."
+}

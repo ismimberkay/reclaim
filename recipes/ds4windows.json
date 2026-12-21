@@ -1,0 +1,29 @@
+{
+  "id": "ds4windows",
+  "name": "DS4Windows",
+  "category": "app_settings_mods",
+  "detect_paths": [
+    "{APPDATA}\\DS4Windows"
+  ],
+  "include": [
+    "Profiles.xml",
+    "Profiles/**",
+    "Auto Profiles.xml",
+    "LinkedProfiles.xml",
+    "Actions.xml",
+    "*.xml"
+  ],
+  "exclude": [
+    "Logs/**",
+    "Updates/**",
+    "Cache/**"
+  ],
+  "registry_keys": [],
+  "os_compat": "common",
+  "process_names": [
+    "DS4Windows.exe"
+  ],
+  "requires_admin": false,
+  "sensitivity": "normal",
+  "restore_notes": "Close DS4Windows before restoring profiles. Reinstall ViGEmBus or HidHide drivers if needed on the new system."
+}

@@ -1,0 +1,27 @@
+[package]
+name = "reclaim-cli"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Command-line interface for the Reclaim Windows backup and restore suite"
+repository.workspace = true
+
+[[bin]]
+name = "reclaim-cli"
+path = "src/main.rs"
+
+[dependencies]
+clap = { workspace = true }
+reclaim-core = { path = "../reclaim-core" }
+reclaim-win = { path = "../reclaim-win" }
+serde = { workspace = true }
+serde_json = { workspace = true }
+zeroize = { workspace = true }
+
+[target.'cfg(windows)'.build-dependencies]
+tauri-winres = "0.3"
+
+[dev-dependencies]
+chrono = { workspace = true }
+tempfile = { workspace = true }

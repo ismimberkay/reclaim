@@ -1,0 +1,31 @@
+{
+  "id": "qbittorrent",
+  "name": "qBittorrent",
+  "category": "app_settings_mods",
+  "detect_paths": [
+    "{APPDATA}\\qBittorrent",
+    "{LOCALAPPDATA}\\qBittorrent"
+  ],
+  "include": [
+    "qBittorrent.ini",
+    "qBittorrent-data.ini",
+    "categories.json",
+    "watched_folders.json",
+    "BT_backup/**",
+    "rss/**",
+    "nova3/**"
+  ],
+  "exclude": [
+    "logs/**",
+    "GeoDB/**",
+    "cache/**"
+  ],
+  "registry_keys": [],
+  "os_compat": "common",
+  "process_names": [
+    "qbittorrent.exe"
+  ],
+  "requires_admin": false,
+  "sensitivity": "normal",
+  "restore_notes": "Includes BT_backup torrent metadata and categories. Close qBittorrent before restoring."
+}

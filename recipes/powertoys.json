@@ -1,0 +1,28 @@
+{
+  "id": "powertoys",
+  "name": "Microsoft PowerToys",
+  "category": "app_settings_mods",
+  "detect_paths": [
+    "{LOCALAPPDATA}\\Microsoft\\PowerToys"
+  ],
+  "include": [
+    "settings.json",
+    "**/*.json"
+  ],
+  "exclude": [
+    "Logs/**",
+    "Updates/**",
+    "BugReportTool/**",
+    "Cache/**"
+  ],
+  "registry_keys": [],
+  "os_compat": "common",
+  "process_names": [
+    "PowerToys.exe",
+    "PowerToys.Settings.exe",
+    "PowerToys.PowerLauncher.exe"
+  ],
+  "requires_admin": false,
+  "sensitivity": "normal",
+  "restore_notes": "Close PowerToys from the system tray before restoring settings."
+}

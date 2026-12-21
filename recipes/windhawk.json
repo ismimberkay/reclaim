@@ -1,0 +1,28 @@
+{
+  "id": "windhawk",
+  "name": "Windhawk",
+  "category": "app_settings_mods",
+  "detect_paths": [
+    "{PROGRAMDATA}\\Windhawk"
+  ],
+  "include": [
+    "ModsSource/**",
+    "Engine/**",
+    "settings.ini"
+  ],
+  "exclude": [
+    "Mods/**",
+    "Logs/**",
+    "Cache/**"
+  ],
+  "registry_keys": [
+    "HKLM\\SOFTWARE\\Windhawk"
+  ],
+  "os_compat": "common",
+  "process_names": [
+    "windhawk.exe"
+  ],
+  "requires_admin": true,
+  "sensitivity": "normal",
+  "restore_notes": "Requires Administrator rights for ProgramData and HKLM\\SOFTWARE\\Windhawk. Recompile mods in Windhawk after restore."
+}

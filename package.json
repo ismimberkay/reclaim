@@ -1,0 +1,41 @@
+{
+  "name": "reclaim-desktop",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "build:rust": "cargo build --release --locked -p reclaim-cli -p reclaim",
+    "build:all": "pnpm build && cargo build --release --locked -p reclaim-cli -p reclaim",
+    "stage:cli": "powershell -NoProfile -Command \"$ErrorActionPreference = 'Stop'; cargo build --release --locked -p reclaim-cli; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; $t = if ($env:CARGO_TARGET_DIR) { $env:CARGO_TARGET_DIR } else { 'target' }; New-Item -ItemType Directory -Force -Path 'src-tauri/binaries' | Out-Null; Copy-Item -Force (Join-Path $t 'release/reclaim-cli.exe') 'src-tauri/binaries/reclaim-cli.exe'\"",
+    "prepare:tauri-build": "powershell -NoProfile -Command \"$ErrorActionPreference = 'Stop'; pnpm build; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; pnpm stage:cli; exit $LASTEXITCODE\"",
+    "build:nsis": "powershell -NoProfile -Command \"$ErrorActionPreference = 'Stop'; $conf = Join-Path $PWD.Path 'src-tauri/tauri.release.conf.json'; $json = (@{ bundle = @{ resources = @{ 'binaries/reclaim-cli.exe' = 'binaries/reclaim-cli.exe' } } } | ConvertTo-Json -Depth 4); [System.IO.File]::WriteAllText($conf, $json, [System.Text.UTF8Encoding]::new($false)); try { pnpm exec tauri build --bundles nsis --config src-tauri/tauri.release.conf.json -- --locked; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE } } finally { Remove-Item -Force -ErrorAction SilentlyContinue $conf }\"",
+    "package:portable": "powershell -NoProfile -Command \"$ErrorActionPreference = 'Stop'; $t = if ($env:CARGO_TARGET_DIR) { $env:CARGO_TARGET_DIR } else { 'target' }; $out = Join-Path $PWD.Path 'dist-portable'; if (Test-Path $out) { Remove-Item -Recurse -Force $out }; New-Item -ItemType Directory -Force -Path $out | Out-Null; Copy-Item (Join-Path $t 'release/reclaim.exe'),(Join-Path $t 'release/reclaim-cli.exe'),'README.md','LICENSE' $out; $lines = @(Get-FileHash -Algorithm SHA256 (Join-Path $out 'reclaim.exe'),(Join-Path $out 'reclaim-cli.exe') | ForEach-Object { '{0}  {1}' -f $_.Hash.ToLowerInvariant(), (Split-Path $_.Path -Leaf) }); [System.IO.File]::WriteAllText((Join-Path $out 'SHA256SUMS.txt'), [string]::Join([char]10, $lines) + [char]10, [System.Text.UTF8Encoding]::new($false)); Compress-Archive -Force -Path (Join-Path $out '*') -DestinationPath (Join-Path $PWD.Path 'Reclaim-portable-win64.zip')\"",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^2.9.0",
+    "@tauri-apps/plugin-dialog": "^2.4.0",
+    "i18next": "^25.6.0",
+    "lucide-react": "^0.554.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "react-i18next": "^16.3.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.17",
+    "@tauri-apps/cli": "2.13.1",
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/react": "^16.3.0",
+    "@types/react": "^19.2.6",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^5.1.1",
+    "jsdom": "^27.2.0",
+    "tailwindcss": "^4.1.17",
+    "typescript": "^5.9.3",
+    "vite": "^7.2.4",
+    "vitest": "^4.0.14"
+  }
+}

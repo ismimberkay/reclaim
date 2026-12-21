@@ -1,0 +1,28 @@
+{
+  "id": "windows-terminal",
+  "name": "Windows Terminal",
+  "category": "app_settings_mods",
+  "detect_paths": [
+    "{LOCALAPPDATA}\\Packages\\Microsoft.WindowsTerminal_8wekyb3d8bbwe\\LocalState",
+    "{LOCALAPPDATA}\\Packages\\Microsoft.WindowsTerminalPreview_8wekyb3d8bbwe\\LocalState",
+    "{LOCALAPPDATA}\\Microsoft\\Windows Terminal"
+  ],
+  "include": [
+    "settings.json",
+    "state.json",
+    "*.json"
+  ],
+  "exclude": [
+    "Cache/**",
+    "Logs/**",
+    "Temp/**"
+  ],
+  "registry_keys": [],
+  "os_compat": "common",
+  "process_names": [
+    "WindowsTerminal.exe"
+  ],
+  "requires_admin": false,
+  "sensitivity": "normal",
+  "restore_notes": "Close Windows Terminal before restoring settings.json. Install any custom Nerd Fonts referenced by your profiles."
+}

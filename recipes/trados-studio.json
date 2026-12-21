@@ -1,0 +1,34 @@
+{
+  "id": "trados-studio",
+  "name": "RWS Trados Studio",
+  "category": "app_settings_mods",
+  "detect_paths": [
+    "{APPDATA}\\Trados",
+    "{APPDATA}\\SDL",
+    "{DOCUMENTS}\\Studio 2024",
+    "{DOCUMENTS}\\Studio 2022",
+    "{DOCUMENTS}\\Studio 2021"
+  ],
+  "include": [
+    "**/*.xml",
+    "**/*.sdltpl",
+    "**/*.sdltm",
+    "**/*.sdltb",
+    "Project Templates/**",
+    "AutoSuggest/**"
+  ],
+  "exclude": [
+    "Logs/**",
+    "Temp/**",
+    "Cache/**",
+    "Updates/**"
+  ],
+  "registry_keys": [],
+  "os_compat": "common",
+  "process_names": [
+    "SDLTradosStudio.exe"
+  ],
+  "requires_admin": false,
+  "sensitivity": "normal",
+  "restore_notes": "Includes Trados Studio settings, project templates, and translation memories/termbases in Documents."
+}
