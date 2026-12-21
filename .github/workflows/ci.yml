@@ -75,11 +75,18 @@ jobs:
           $exitTmpPath = Join-Path $tempRoot "reclaim-unelevated-$runId.exit.tmp"
           $exitPath = Join-Path $tempRoot "reclaim-unelevated-$runId.exit"
 
+          $testExe = (cargo test --locked -p reclaim-cli --test cli_e2e --no-run --message-format=json |
+            ForEach-Object { $_ | ConvertFrom-Json -ErrorAction SilentlyContinue } |
+            Where-Object { $_.reason -eq 'compiler-artifact' -and $_.target.name -eq 'cli_e2e' -and $_.executable } |
+            Select-Object -Last 1 -ExpandProperty executable)
+          if (-not $testExe -or -not (Test-Path -LiteralPath $testExe)) {
+            Write-Error "Failed to locate compiled cli_e2e test binary"
+            exit 1
+          }
+
           $escapedWorkDir = $workDir.Replace("'", "''")
+          $escapedTestExe = $testExe.Replace("'", "''")
           $escapedPath = $env:PATH.Replace("'", "''")
-          $escapedCargoHome = if ($env:CARGO_HOME) { $env:CARGO_HOME.Replace("'", "''") } else { "" }
-          $escapedRustupHome = if ($env:RUSTUP_HOME) { $env:RUSTUP_HOME.Replace("'", "''") } else { "" }
-          $escapedTargetDir = if ($env:CARGO_TARGET_DIR) { $env:CARGO_TARGET_DIR.Replace("'", "''") } else { "" }
           $escapedLog = $logPath.Replace("'", "''")
           $escapedExitTmp = $exitTmpPath.Replace("'", "''")
           $escapedExit = $exitPath.Replace("'", "''")
@@ -93,12 +100,9 @@ jobs:
             "    `$code = 1"
             "  } else {"
             "    `$env:PATH = '$escapedPath'"
-            "    if ('$escapedCargoHome' -ne '') { `$env:CARGO_HOME = '$escapedCargoHome' }"
-            "    if ('$escapedRustupHome' -ne '') { `$env:RUSTUP_HOME = '$escapedRustupHome' }"
-            "    if ('$escapedTargetDir' -ne '') { `$env:CARGO_TARGET_DIR = '$escapedTargetDir' }"
             "    `$env:RECLAIM_REQUIRE_UNELEVATED = '1'"
             "    Set-Location -LiteralPath '$escapedWorkDir'"
-            "    & cargo test --locked -p reclaim-cli --test cli_e2e *>&1 | Out-File -FilePath '$escapedLog' -Encoding utf8"
+            "    & '$escapedTestExe' *>&1 | Out-File -FilePath '$escapedLog' -Encoding utf8"
             "    `$code = if (`$null -ne `$LASTEXITCODE) { `$LASTEXITCODE } else { 1 }"
             "  }"
             "} catch {"
