@@ -2,6 +2,12 @@
   "name": "reclaim-desktop",
   "private": true,
   "version": "1.0.0",
+  "author": "ismimberkay",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ismimberkay/reclaim.git"
+  },
   "type": "module",
   "scripts": {
     "dev": "vite",

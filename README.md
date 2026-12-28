@@ -1,6 +1,6 @@
 # Reclaim
 
-[![CI](https://github.com/ismimberkay/reclaim/actions/workflows/ci.yml/badge.svg)](https://github.com/ismimberkay/reclaim/actions/workflows/ci.yml) [![Rust + Tauri v2](https://img.shields.io/badge/Stack-Rust%20%2B%20Tauri%20v2%20%2B%20React%2019-dea584)](#setup--development) [![Local-Only](https://img.shields.io/badge/Execution-Local--Only-2f855a)](#data--privacy) [![Version](https://img.shields.io/badge/Version-1.0.0-3182ce)](#features) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![CI](https://github.com/ismimberkay/reclaim/actions/workflows/ci.yml/badge.svg)](https://github.com/ismimberkay/reclaim/actions/workflows/ci.yml) [![Rust + Tauri v2](https://img.shields.io/badge/Stack-Rust%20%2B%20Tauri%20v2%20%2B%20React%2019-dea584)](#setup--development) [![Local-Only](https://img.shields.io/badge/Execution-Local--Only-2f855a)](#data--privacy) [![Version](https://img.shields.io/badge/Version-v1.0.0-3182ce)](#features) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 <p align="center">
   <a href="https://berkaymanci.cloud/"><img src="https://img.shields.io/badge/WEB-berkaymanci.cloud-0F172A?style=for-the-badge&labelColor=1E293B" alt="berkaymanci.cloud" /></a>
