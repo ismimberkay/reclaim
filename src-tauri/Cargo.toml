@@ -26,11 +26,16 @@ tauri-build = { version = "2", features = [] }
 chrono = { workspace = true }
 reclaim-core = { path = "../crates/reclaim-core" }
 reclaim-win = { path = "../crates/reclaim-win" }
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+semver = "1"
 serde = { workspace = true }
 serde_json = { workspace = true }
 tauri = { version = "2", features = [] }
 tauri-plugin-dialog = "2"
 zeroize = { workspace = true }
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { workspace = true }
 
 [dev-dependencies]
 tempfile = { workspace = true }

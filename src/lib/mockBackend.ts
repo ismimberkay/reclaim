@@ -20,6 +20,7 @@ import type {
   ScanResult,
   SystemSummary,
   UndoReport,
+  UpdateCheckResult,
   VerifyReport,
 } from "../types/reclaim";
 import {
@@ -1008,4 +1009,19 @@ export async function undoRollback(args: {
     pending_system_ops: [],
     errors: [],
   };
+}
+
+export async function checkForUpdates(): Promise<UpdateCheckResult> {
+  return {
+    status: "up_to_date",
+    currentVersion: "1.0.0",
+    latestVersion: "1.0.0",
+    releaseUrl: "https://github.com/ismimberkay/reclaim/releases/tag/v1.0.0",
+    publishedAt: null,
+    message: "You are running the latest version.",
+  };
+}
+
+export async function openReleaseUrl(_url: string): Promise<void> {
+  return;
 }

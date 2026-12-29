@@ -6354,6 +6354,62 @@ pub fn open_folder_in_explorer(path: String) -> Result<(), String> {
     Ok(())
 }
 
+#[tauri::command]
+pub async fn check_for_updates() -> crate::updater::UpdateCheckResult {
+    crate::updater::check_for_updates(env!("CARGO_PKG_VERSION"), None).await
+}
+
+#[tauri::command]
+pub fn open_release_url(url: String) -> Result<(), String> {
+    let safe_url = crate::updater::sanitize_release_url_for_repo(
+        Some(url),
+        crate::updater::DEFAULT_GITHUB_REPO,
+    )
+    .ok_or_else(|| {
+        ipc_err(
+            "invalid_release_url",
+            "only verified GitHub release URLs for this repository can be opened",
+        )
+    })?;
+
+    #[cfg(windows)]
+    {
+        use std::ffi::OsStr;
+        use std::os::windows::ffi::OsStrExt;
+        use windows_sys::Win32::UI::Shell::ShellExecuteW;
+        use windows_sys::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
+
+        let verb: Vec<u16> = OsStr::new("open").encode_wide().chain(Some(0)).collect();
+        let target: Vec<u16> = OsStr::new(&safe_url).encode_wide().chain(Some(0)).collect();
+        let result = unsafe {
+            ShellExecuteW(
+                std::ptr::null_mut(),
+                verb.as_ptr(),
+                target.as_ptr(),
+                std::ptr::null(),
+                std::ptr::null(),
+                SW_SHOWNORMAL,
+            )
+        } as isize;
+        if result <= 32 {
+            return Err(ipc_err(
+                "open_url_failed",
+                format!("failed to open release URL (code {result})"),
+            ));
+        }
+        Ok(())
+    }
+
+    #[cfg(not(windows))]
+    {
+        let _ = safe_url;
+        Err(ipc_err(
+            "unsupported_platform",
+            "opening release URLs is only supported on Windows",
+        ))
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

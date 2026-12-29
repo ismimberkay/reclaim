@@ -530,3 +530,14 @@ export interface PendingApplySummary {
   failed: PendingApplyFailure[];
   remaining_count: number;
 }
+
+export type UpdateCheckStatus = "up_to_date" | "update_available" | "no_release" | "error";
+
+export interface UpdateCheckResult {
+  status: UpdateCheckStatus;
+  currentVersion: string;
+  latestVersion: string | null;
+  releaseUrl: string | null;
+  publishedAt: string | null;
+  message: string;
+}

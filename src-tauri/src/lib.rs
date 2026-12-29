@@ -1,4 +1,5 @@
 pub mod commands;
+pub mod updater;
 
 use commands::AppState;
 
@@ -26,6 +27,8 @@ pub fn run() {
             commands::list_rollbacks,
             commands::undo_rollback,
             commands::open_folder_in_explorer,
+            commands::check_for_updates,
+            commands::open_release_url,
         ])
         .run(tauri::generate_context!())
         .expect("error while running Reclaim application");

@@ -601,5 +601,21 @@
     "copiedDemoKey": "Kopyalandı",
     "resetDemo": "Demoyu Sıfırla",
     "exit": "Dev Moddan Çık"
+  },
+  "updates": {
+    "title": "Güncellemeler",
+    "trigger": "Güncellemeler",
+    "currentVersion": "Sürüm {{version}}",
+    "check": "Güncellemeleri kontrol et",
+    "checking": "Kontrol ediliyor…",
+    "upToDate": "En güncel sürümü kullanıyorsunuz.",
+    "updateAvailable": "Yeni sürüm mevcut: v{{version}}",
+    "noRelease": "Henüz yayınlanmış bir sürüm bulunamadı.",
+    "error": "Güncellemeler kontrol edilemedi.",
+    "rateLimited": "GitHub API istek sınırına ulaşıldı. Lütfen daha sonra tekrar deneyin.",
+    "publishedOn": "Yayın tarihi: {{date}}",
+    "openRelease": "Sürüm sayfasını aç",
+    "openFailed": "Sürüm sayfası açılamadı.",
+    "notChecked": "Reclaim'in daha yeni bir sürümü için GitHub Releases'i kontrol edin."
   }
 }

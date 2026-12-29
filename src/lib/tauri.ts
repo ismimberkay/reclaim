@@ -21,6 +21,7 @@ import type {
   ScanResult,
   SystemSummary,
   UndoReport,
+  UpdateCheckResult,
   VerifyReport,
 } from "../types/reclaim";
 
@@ -138,6 +139,20 @@ export async function openFolderInExplorer(path: string): Promise<void> {
     return invoke<void>("open_folder_in_explorer", { path });
   }
   return (await getMockBackend()).openFolderInExplorer(path);
+}
+
+export async function checkForUpdates(): Promise<UpdateCheckResult> {
+  if (!useMockBackend()) {
+    return invoke<UpdateCheckResult>("check_for_updates");
+  }
+  return (await getMockBackend()).checkForUpdates();
+}
+
+export async function openReleaseUrl(url: string): Promise<void> {
+  if (!useMockBackend()) {
+    return invoke<void>("open_release_url", { url });
+  }
+  return (await getMockBackend()).openReleaseUrl(url);
 }
 
 export async function getSystemSummary(): Promise<SystemSummary> {

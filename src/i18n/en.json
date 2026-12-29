@@ -601,5 +601,21 @@
     "copiedDemoKey": "Copied",
     "resetDemo": "Reset Demo",
     "exit": "Exit Dev Mode"
+  },
+  "updates": {
+    "title": "Updates",
+    "trigger": "Updates",
+    "currentVersion": "Version {{version}}",
+    "check": "Check for updates",
+    "checking": "Checking…",
+    "upToDate": "You are running the latest version.",
+    "updateAvailable": "New version available: v{{version}}",
+    "noRelease": "No published release was found yet.",
+    "error": "Could not check for updates.",
+    "rateLimited": "GitHub API rate limit reached. Please try again later.",
+    "publishedOn": "Published {{date}}",
+    "openRelease": "Open release page",
+    "openFailed": "Could not open the release page.",
+    "notChecked": "Check GitHub Releases for a newer version of Reclaim."
   }
 }

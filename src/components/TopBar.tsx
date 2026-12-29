@@ -1,8 +1,34 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ArrowLeft, BookOpen, FlaskConical, Globe, Palette, Shield } from "lucide-react";
-import type { AccentTone, AppLocale, AppRoute, OsInfo, SurfaceTone, ThemeMode } from "../types/reclaim";
-import { DEV_SIMULATION_FEATURE_ENABLED } from "../lib/tauri";
+import {
+  AlertCircle,
+  ArrowLeft,
+  ArrowUpCircle,
+  BookOpen,
+  CheckCircle2,
+  ExternalLink,
+  FlaskConical,
+  Globe,
+  Info,
+  Palette,
+  RefreshCw,
+  Shield,
+} from "lucide-react";
+import { version as pkgVersion } from "../../package.json";
+import type {
+  AccentTone,
+  AppLocale,
+  AppRoute,
+  OsInfo,
+  SurfaceTone,
+  ThemeMode,
+  UpdateCheckResult,
+} from "../types/reclaim";
+import {
+  checkForUpdates,
+  DEV_SIMULATION_FEATURE_ENABLED,
+  openReleaseUrl,
+} from "../lib/tauri";
 
 export interface CompactTopControlsProps {
   language: AppLocale;
@@ -83,6 +109,306 @@ function ReclaimLogoMark() {
         strokeLinejoin="round"
       />
     </svg>
+  );
+}
+
+function formatPublishedDate(raw: string | null, locale: AppLocale): string | null {
+  if (!raw) {
+    return null;
+  }
+  const date = new Date(raw);
+  if (Number.isNaN(date.getTime())) {
+    return null;
+  }
+  try {
+    return new Intl.DateTimeFormat(locale === "tr" ? "tr-TR" : "en-US", {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+    }).format(date);
+  } catch {
+    return null;
+  }
+}
+
+function UpdateCheckControl({ language }: { language: AppLocale }) {
+  const { t } = useTranslation();
+  const popoverId = useId();
+  const [open, setOpen] = useState(false);
+  const [checking, setChecking] = useState(false);
+  const [result, setResult] = useState<UpdateCheckResult | null>(null);
+  const [openError, setOpenError] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const mountedRef = useRef(true);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!open) {
+      return;
+    }
+    const timer = window.requestAnimationFrame(() => {
+      const container = dialogRef.current;
+      if (!container) {
+        return;
+      }
+      const firstFocusable = container.querySelector<HTMLElement>(
+        'button:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      );
+      if (firstFocusable) {
+        firstFocusable.focus();
+      } else {
+        container.focus();
+      }
+    });
+    const onPointerDown = (event: MouseEvent) => {
+      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
+        setOpen(false);
+      }
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        event.stopPropagation();
+        event.stopImmediatePropagation();
+        setOpen(false);
+        triggerRef.current?.focus();
+        return;
+      }
+      if (event.key === "Tab" && dialogRef.current) {
+        const focusables = Array.from(
+          dialogRef.current.querySelectorAll<HTMLElement>(
+            'button:not([disabled]), [tabindex]:not([tabindex="-1"])',
+          ),
+        );
+        if (focusables.length === 0) {
+          return;
+        }
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        const active = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+        if (event.shiftKey) {
+          if (!active || active === dialogRef.current || active === first || !dialogRef.current.contains(active)) {
+            event.preventDefault();
+            last.focus();
+          }
+        } else if (!active || active === last || !dialogRef.current.contains(active)) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
+    };
+    window.addEventListener("mousedown", onPointerDown);
+    window.addEventListener("keydown", onKeyDown, true);
+    return () => {
+      window.cancelAnimationFrame(timer);
+      window.removeEventListener("mousedown", onPointerDown);
+      window.removeEventListener("keydown", onKeyDown, true);
+    };
+  }, [open]);
+
+  const handleCheck = async () => {
+    if (checking) {
+      return;
+    }
+    setChecking(true);
+    setOpenError(false);
+    try {
+      const next = await checkForUpdates();
+      if (mountedRef.current) {
+        setResult(next);
+      }
+    } catch {
+      if (mountedRef.current) {
+        setResult({
+          status: "error",
+          currentVersion: pkgVersion,
+          latestVersion: null,
+          releaseUrl: null,
+          publishedAt: null,
+          message: "",
+        });
+      }
+    } finally {
+      if (mountedRef.current) {
+        setChecking(false);
+      }
+    }
+  };
+
+  const handleOpenRelease = async (url: string) => {
+    setOpenError(false);
+    try {
+      await openReleaseUrl(url);
+    } catch {
+      if (mountedRef.current) {
+        setOpenError(true);
+      }
+    }
+  };
+
+  const displayVersion = result?.currentVersion ?? pkgVersion;
+  const hasUpdate = result?.status === "update_available";
+  const publishedDate = formatPublishedDate(result?.publishedAt ?? null, language);
+  const isRateLimited =
+    result?.status === "error" && result.message.toLowerCase().includes("rate limit");
+
+  return (
+    <div ref={containerRef} className="relative">
+      <button
+        ref={triggerRef}
+        type="button"
+        className="rc-btn rc-btn-sm relative"
+        aria-expanded={open}
+        aria-controls={open ? popoverId : undefined}
+        aria-haspopup="dialog"
+        aria-label={t("updates.trigger")}
+        title={t("updates.trigger")}
+        onClick={() => setOpen((prev) => !prev)}
+      >
+        <ArrowUpCircle
+          size={13}
+          aria-hidden="true"
+          style={hasUpdate ? { color: "var(--acc-fg)" } : undefined}
+        />
+        <span className="hidden xl:inline">{t("updates.trigger")}</span>
+        {hasUpdate && (
+          <span
+            aria-hidden="true"
+            className="h-1.5 w-1.5 rounded-full"
+            style={{ backgroundColor: "var(--acc-fg)" }}
+          />
+        )}
+      </button>
+
+      {open && (
+        <div
+          ref={dialogRef}
+          id={popoverId}
+          role="dialog"
+          aria-modal="true"
+          aria-label={t("updates.title")}
+          tabIndex={-1}
+          className="rc-panel rc-animate-popover absolute right-0 top-9 z-[40] w-[280px] space-y-3 p-3"
+          style={{ boxShadow: "var(--shadow-modal)" }}
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[12.5px] font-semibold" style={{ color: "var(--ink-1)" }}>
+              {t("updates.title")}
+            </span>
+            <span className="rc-badge rc-badge-neutral">
+              {t("updates.currentVersion", { version: displayVersion })}
+            </span>
+          </div>
+
+          {!result ? (
+            <p className="text-[12px] leading-snug" style={{ color: "var(--ink-2)" }}>
+              {t("updates.notChecked")}
+            </p>
+          ) : result.status === "update_available" ? (
+            <div
+              role="status"
+              className="space-y-1.5 rounded-[7px] border p-2.5 text-[12px]"
+              style={{
+                backgroundColor: "var(--acc-soft)",
+                borderColor: "var(--acc-border)",
+                color: "var(--acc-fg)",
+              }}
+            >
+              <div className="flex items-center gap-1.5 font-semibold">
+                <ArrowUpCircle size={13} aria-hidden="true" />
+                <span>
+                  {t("updates.updateAvailable", {
+                    version: result.latestVersion ?? "",
+                  })}
+                </span>
+              </div>
+              {publishedDate && (
+                <div className="text-[11px] opacity-90">
+                  {t("updates.publishedOn", { date: publishedDate })}
+                </div>
+              )}
+              {result.releaseUrl && (
+                <button
+                  type="button"
+                  className="rc-btn rc-btn-soft-acc rc-btn-sm mt-1 w-full"
+                  onClick={() => void handleOpenRelease(result.releaseUrl!)}
+                >
+                  <ExternalLink size={12} aria-hidden="true" />
+                  <span>{t("updates.openRelease")}</span>
+                </button>
+              )}
+            </div>
+          ) : result.status === "up_to_date" ? (
+            <div
+              role="status"
+              className="flex items-start gap-2 rounded-[7px] border p-2.5 text-[12px]"
+              style={{
+                backgroundColor: "var(--ok-soft)",
+                borderColor: "var(--ok-border)",
+                color: "var(--ok-fg)",
+              }}
+            >
+              <CheckCircle2 size={14} className="mt-0.5 shrink-0" aria-hidden="true" />
+              <span>{t("updates.upToDate")}</span>
+            </div>
+          ) : result.status === "no_release" ? (
+            <div
+              role="status"
+              className="flex items-start gap-2 rounded-[7px] border p-2.5 text-[12px]"
+              style={{
+                backgroundColor: "var(--bg-app)",
+                borderColor: "var(--line-1)",
+                color: "var(--ink-2)",
+              }}
+            >
+              <Info size={14} className="mt-0.5 shrink-0" aria-hidden="true" />
+              <span>{t("updates.noRelease")}</span>
+            </div>
+          ) : (
+            <div
+              role="status"
+              className="flex items-start gap-2 rounded-[7px] border p-2.5 text-[12px]"
+              style={{
+                backgroundColor: "var(--err-soft)",
+                borderColor: "var(--err-border)",
+                color: "var(--err-fg)",
+              }}
+            >
+              <AlertCircle size={14} className="mt-0.5 shrink-0" aria-hidden="true" />
+              <span>{isRateLimited ? t("updates.rateLimited") : t("updates.error")}</span>
+            </div>
+          )}
+
+          {openError && (
+            <p className="text-[11.5px]" style={{ color: "var(--err-fg)" }}>
+              {t("updates.openFailed")}
+            </p>
+          )}
+
+          <button
+            type="button"
+            className="rc-btn rc-btn-sm w-full"
+            disabled={checking}
+            onClick={() => void handleCheck()}
+          >
+            <RefreshCw
+              size={13}
+              aria-hidden="true"
+              className={checking ? "animate-spin" : undefined}
+            />
+            <span>{checking ? t("updates.checking") : t("updates.check")}</span>
+          </button>
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -340,6 +666,8 @@ export function CompactTopControls({
           </div>
         )}
       </div>
+
+      <UpdateCheckControl language={language} />
 
       <button
         type="button"
