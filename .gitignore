@@ -22,3 +22,4 @@ tauri.release.conf.json
 *.tsbuildinfo
 Thumbs.db
 .DS_Store
+.antigravityignore

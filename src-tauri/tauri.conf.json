@@ -30,7 +30,8 @@
     "active": true,
     "targets": ["nsis"],
     "shortDescription": "Local-first Windows environment backup and phased restore",
-    "copyright": "Copyright (c) 2026 Berkay Manci",
+    "publisher": "Berkay",
+    "copyright": "Copyright (c) 2026 Berkay",
     "icon": ["icons/icon.ico", "icons/icon.png"],
     "windows": {
       "nsis": {

@@ -3,6 +3,7 @@ name = "reclaim-core"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
+authors.workspace = true
 license.workspace = true
 description = "Core models, encryption, manifest, verification, and restore planning for Reclaim"
 repository.workspace = true

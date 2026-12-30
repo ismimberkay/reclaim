@@ -11,6 +11,7 @@ resolver = "2"
 version = "1.0.0"
 edition = "2021"
 rust-version = "1.94"
+authors = ["ismimberkay"]
 license = "MIT"
 description = "Local-first Windows environment discovery, encrypted backup, verification, and phased restore suite"
 repository = "https://github.com/ismimberkay/reclaim"

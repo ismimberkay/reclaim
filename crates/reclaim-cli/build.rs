@@ -29,7 +29,7 @@ fn main() {
         let mut res = tauri_winres::WindowsResource::new();
         res.set("ProductName", "Reclaim")
             .set("FileDescription", "Reclaim Companion CLI & Elevated Worker")
-            .set("LegalCopyright", "Copyright (c) 2026 Berkay Manci")
+            .set("LegalCopyright", "Copyright (c) 2026 Berkay")
             .set("OriginalFilename", "reclaim-cli.exe")
             .set_manifest(APP_MANIFEST);
         if let Err(err) = res.compile() {

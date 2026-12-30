@@ -1,6 +1,10 @@
 # Reclaim
 
-[![CI](https://github.com/ismimberkay/reclaim/actions/workflows/ci.yml/badge.svg)](https://github.com/ismimberkay/reclaim/actions/workflows/ci.yml) [![Rust + Tauri v2](https://img.shields.io/badge/Stack-Rust%20%2B%20Tauri%20v2%20%2B%20React%2019-dea584)](#setup--development) [![Local-Only](https://img.shields.io/badge/Execution-Local--Only-2f855a)](#data--privacy) [![Version](https://img.shields.io/badge/Version-v1.0.0-3182ce)](#features) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![CI](https://github.com/ismimberkay/reclaim/actions/workflows/ci.yml/badge.svg)](https://github.com/ismimberkay/reclaim/actions/workflows/ci.yml)
+[![Rust + Tauri v2](https://img.shields.io/badge/Stack-Rust%20%2B%20Tauri%20v2%20%2B%20React%2019-DEA584?style=flat-square)](#setup--development)
+[![Local-Only](https://img.shields.io/badge/Execution-Local--Only-2F855A?style=flat-square)](#data--privacy)
+[![Version: v1.0.0](https://img.shields.io/badge/Version-v1.0.0-2563EB?style=flat-square)](https://github.com/ismimberkay/reclaim/releases/latest)
+[![License: MIT](https://img.shields.io/badge/License-MIT-475569?style=flat-square)](#license)
 
 <p align="center">
   <a href="https://berkaymanci.cloud/"><img src="https://img.shields.io/badge/WEB-berkaymanci.cloud-0F172A?style=for-the-badge&labelColor=1E293B" alt="berkaymanci.cloud" /></a>
@@ -32,7 +36,7 @@ Built with **Rust**, **Tauri v2**, **React 19**, **TypeScript**, and **Tailwind 
 
 ## Installation (Releases / Portable)
 
-Prebuilt Windows x64 archives and NSIS installers are published on the [GitHub Releases](https://github.com/ismimberkay/reclaim/releases) page alongside `SHA256SUMS.txt`:
+Prebuilt Windows x64 archives and NSIS installers are published on the [GitHub Releases](https://github.com/ismimberkay/reclaim/releases/latest) page alongside `SHA256SUMS.txt`:
 
 1. **Portable ZIP (`Reclaim-v*-windows-x64-portable.zip`):** Extract `reclaim.exe` and `reclaim-cli.exe` into the same folder (or onto a backup USB drive) and launch `reclaim.exe`.
 2. **NSIS Installer (`Reclaim_*_x64-setup.exe`):** Per-machine Windows installer with `EN`/`TR` language selection that installs `reclaim.exe` together with companion `binaries\reclaim-cli.exe` under `Program Files`.
@@ -188,6 +192,7 @@ Pass `--selection path\to\selection.json` to `reclaim-cli.exe backup` (UTF-8 wit
 | **Local Filesystem & Registry** | App configs, saves, dotfiles, curated `HKCU`/`HKLM` & allowlisted recipe keys, portable services, scheduled tasks | Written only to user-chosen backup destination (`payload/` or encrypted `vault/`) |
 | **WMI/CIM & `netsh wlan`** | Hardware/driver version metadata, Wi-Fi profiles/keys (exported only during backup, never on scan), DNS settings | Local backup folder only; sensitive items prompt for encryption and Wi-Fi keys are never written to `RestoredMetadata` on restore |
 | **Package Managers (`winget`, `npm`, `pip`, `cargo`, `gh`, `scoop`, `choco`)** | Installed package identifiers & extension IDs | Local JSON manifests; during Phase 2 restore, package managers fetch selected packages from their configured registries |
+| **GitHub Releases API** (`api.github.com/repos/ismimberkay/reclaim/releases/latest`) | Latest release tag and notes only on manual update check in the top bar (`8 s` timeout, `512 KB` response cap; release URLs allowlisted to `https://github.com/ismimberkay/reclaim/releases/*`) | None (fetched on demand only) |
 
 | Privilege / Permission | Why it is needed |
 |---|---|
@@ -195,7 +200,7 @@ Pass `--selection path\to\selection.json` to `reclaim-cli.exe backup` (UTF-8 wit
 | **On-Demand Elevated Worker (`ShellExecuteW runas`)** | Applies `hosts`, `HKLM` keys, portable Windows services, scheduled tasks, Wi-Fi/DNS profiles, elevated Phase 2 packages/runtimes, and admin-protected files (`Windhawk`, `WinRAR`, `MSI Afterburner`, `RTSS`, `Equalizer APO`, `Everything`, `ICC Profiles`, `ProgramData\Steam`) over an ACL-restricted local named pipe (`FILE_FLAG_FIRST_PIPE_INSTANCE`, client PID/exe check, token file ACL restricting other local users, domain-separated mutual SHA-256 proofs). |
 | **Tauri Dialog Plugin** | Native Windows folder and recovery-card save dialogs (`src-tauri/capabilities/default.json`). |
 
-Nothing is transmitted to any Reclaim server; backup, inspection, encryption, and SHA-256 verification work completely offline.
+Nothing is transmitted to any Reclaim server; discovery, backup, inspection, encryption, and SHA-256 verification work completely offline with zero telemetry or background network calls. Reclaim contacts `api.github.com` only when you explicitly run a manual update check from the top bar.
 
 ---
 
